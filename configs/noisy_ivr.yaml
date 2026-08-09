@@ -1,0 +1,67 @@
+# Noisy-line profile: outbound calls to mobile numbers on poor connections.
+# VAD is stricter (less likely to trigger on line noise) and endpointing is
+# more patient (avoid cutting the caller off mid-word when there are dropouts).
+asr:
+  provider: whisper
+  model_size: small
+  language: en
+  sample_rate: 16000
+  vad:
+    engine: webrtcvad
+    aggressiveness: 3        # strict: fewer false positives from static/noise
+    frame_ms: 20
+  endpointing:
+    default:
+      silence_timeout_ms: 1000
+      min_speech_ms: 250
+      max_utterance_ms: 15000
+    yes_no:
+      silence_timeout_ms: 650
+      min_speech_ms: 150
+      max_utterance_ms: 8000
+    numeric:
+      silence_timeout_ms: 1600   # digit-by-digit readouts need more slack on bad lines
+      min_speech_ms: 250
+      max_utterance_ms: 25000
+    open_ended:
+      silence_timeout_ms: 1200
+      min_speech_ms: 250
+      max_utterance_ms: 25000
+
+tts:
+  provider: edge_tts
+  voice: en-US-AriaNeural
+  barge_in_enabled: false     # disabled: on noisy lines, false-positive barge-in from static is worse than not allowing interrupts
+  prosody:
+    neutral:
+      rate: "-5%"             # slightly slower overall for intelligibility on bad audio
+      pitch: "+0Hz"
+      volume: "+10%"
+      pause_after_ms: 300
+    empathetic_disclosure:
+      rate: "-15%"
+      pitch: "-8Hz"
+      volume: "+10%"
+      pause_after_ms: 550
+    numeric_readout:
+      rate: "-25%"
+      pitch: "+0Hz"
+      volume: "+15%"
+      pause_after_ms: 500
+    urgent_reminder:
+      rate: "+0%"
+      pitch: "+3Hz"
+      volume: "+10%"
+      pause_after_ms: 250
+
+llm:
+  provider: claude
+  model: claude-sonnet-5
+  temperature: 0.3
+  max_tokens: 400
+
+rag:
+  corpus_dir: app/rag/corpus
+  persist_dir: .chroma
+  collection_name: collections_policy
+  top_k: 3

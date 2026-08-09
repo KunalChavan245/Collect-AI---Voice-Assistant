@@ -1,0 +1,65 @@
+# Default profile: balanced settings for a clean-line (VoIP) inbound/outbound call.
+asr:
+  provider: whisper
+  model_size: base
+  language: en
+  sample_rate: 16000
+  vad:
+    engine: webrtcvad
+    aggressiveness: 2
+    frame_ms: 30
+  endpointing:
+    default:
+      silence_timeout_ms: 700
+      min_speech_ms: 200
+      max_utterance_ms: 15000
+    yes_no:
+      silence_timeout_ms: 450
+      min_speech_ms: 100
+      max_utterance_ms: 8000
+    numeric:
+      silence_timeout_ms: 1200
+      min_speech_ms: 200
+      max_utterance_ms: 20000
+    open_ended:
+      silence_timeout_ms: 900
+      min_speech_ms: 200
+      max_utterance_ms: 20000
+
+tts:
+  provider: edge_tts
+  voice: en-US-AriaNeural
+  barge_in_enabled: true
+  prosody:
+    neutral:
+      rate: "+0%"
+      pitch: "+0Hz"
+      volume: "+0%"
+      pause_after_ms: 250
+    empathetic_disclosure:
+      rate: "-12%"
+      pitch: "-8Hz"
+      volume: "+0%"
+      pause_after_ms: 500
+    numeric_readout:
+      rate: "-20%"
+      pitch: "+0Hz"
+      volume: "+0%"
+      pause_after_ms: 400
+    urgent_reminder:
+      rate: "+5%"
+      pitch: "+3Hz"
+      volume: "+0%"
+      pause_after_ms: 200
+
+llm:
+  provider: claude
+  model: claude-sonnet-5
+  temperature: 0.3
+  max_tokens: 400
+
+rag:
+  corpus_dir: app/rag/corpus
+  persist_dir: .chroma
+  collection_name: collections_policy
+  top_k: 3

@@ -1,0 +1,68 @@
+# Hardship profile: activated when the dialogue manager detects the caller
+# mentioning financial distress (job loss, medical bills, etc). Slower,
+# gentler prosody and much more patient endpointing — rushing a caller who is
+# explaining a hardship both feels bad and increases WER on emotional speech.
+asr:
+  provider: whisper
+  model_size: base
+  language: en
+  sample_rate: 16000
+  vad:
+    engine: webrtcvad
+    aggressiveness: 1        # lenient: don't clip trailing words on emotional, quieter speech
+    frame_ms: 30
+  endpointing:
+    default:
+      silence_timeout_ms: 1100
+      min_speech_ms: 200
+      max_utterance_ms: 20000
+    yes_no:
+      silence_timeout_ms: 700
+      min_speech_ms: 100
+      max_utterance_ms: 10000
+    numeric:
+      silence_timeout_ms: 1400
+      min_speech_ms: 200
+      max_utterance_ms: 20000
+    open_ended:
+      silence_timeout_ms: 1600   # give room for a caller explaining their situation
+      min_speech_ms: 200
+      max_utterance_ms: 30000
+
+tts:
+  provider: edge_tts
+  voice: en-US-AriaNeural
+  barge_in_enabled: true
+  prosody:
+    neutral:
+      rate: "-8%"
+      pitch: "-4Hz"
+      volume: "+0%"
+      pause_after_ms: 350
+    empathetic_disclosure:
+      rate: "-18%"
+      pitch: "-10Hz"
+      volume: "+0%"
+      pause_after_ms: 650
+    numeric_readout:
+      rate: "-20%"
+      pitch: "-4Hz"
+      volume: "+0%"
+      pause_after_ms: 450
+    urgent_reminder:
+      rate: "-5%"             # deliberately not sped up even for reminders in this profile
+      pitch: "+0Hz"
+      volume: "+0%"
+      pause_after_ms: 300
+
+llm:
+  provider: claude
+  model: claude-sonnet-5
+  temperature: 0.2
+  max_tokens: 450
+
+rag:
+  corpus_dir: app/rag/corpus
+  persist_dir: .chroma
+  collection_name: collections_policy
+  top_k: 4
